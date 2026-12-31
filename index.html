@@ -49,7 +49,7 @@
   @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
   /* ---------- header ---------- */
-  header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 2px 16px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 2px 12px}
   .hijri{font-size:23px;font-weight:600;letter-spacing:.2px;color:var(--gold);line-height:1.3}
   .greg{font-size:12.5px;color:var(--muted);margin-top:3px}
   .chip{
@@ -67,25 +67,25 @@
     background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
     border:1px solid var(--line);
     border-radius:24px;
-    margin-bottom:13px;
+    margin-bottom:11px;
     overflow:hidden;
     box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 12px 30px -22px #000;
   }
 
   /* ---------- hero ---------- */
-  .hero{padding:22px 22px 20px;position:relative;overflow:hidden}
+  .hero{padding:18px 20px 16px;position:relative;overflow:hidden}
   .hero:after{
     content:"";position:absolute;inset:-70% 5% 40% 5%;
     background:radial-gradient(closest-side, rgba(230,200,136,.10), rgba(230,200,136,0));
     pointer-events:none;
   }
   .label{font-size:11px;letter-spacing:1.6px;color:var(--dim);font-weight:600}
-  .heroTop{display:flex;align-items:baseline;justify-content:space-between;margin-top:9px;position:relative}
-  .pname{font-size:28px;font-weight:700;letter-spacing:.2px}
+  .heroTop{display:flex;align-items:baseline;justify-content:space-between;margin-top:7px;position:relative}
+  .pname{font-size:26px;font-weight:700;letter-spacing:.2px}
   .ptime{font-size:13.5px;color:var(--muted)}
   .count{
-    font-size:56px;font-weight:200;line-height:1.05;letter-spacing:1.5px;
-    margin:14px 0 16px;font-variant-numeric:tabular-nums;
+    font-size:48px;font-weight:200;line-height:1.05;letter-spacing:1.2px;
+    margin:10px 0 12px;font-variant-numeric:tabular-nums;
     color:#FAFBFD;
   }
   .bar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
@@ -93,7 +93,7 @@
 
   /* ---------- times ---------- */
   .times{padding:4px 0}
-  .trow{display:flex;align-items:center;justify-content:space-between;padding:14.5px 22px;position:relative}
+  .trow{display:flex;align-items:center;justify-content:space-between;padding:12.5px 20px;position:relative}
   .trow + .trow{border-top:1px solid rgba(255,255,255,.045)}
   .tname{font-size:15px;color:#C9D0DC}
   .ttime{font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -107,7 +107,7 @@
   .trow.past .tname,.trow.past .ttime{color:#666E7E}
 
   /* ---------- wird ---------- */
-  .wird{padding:20px 22px 16px}
+  .wird{padding:16px 20px 12px}
   .wirdHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
   .wtitle{font-size:16px;font-weight:600;flex:1}
   .wcount{
@@ -120,7 +120,7 @@
   }
   .editBtn.on{color:var(--gold)}
   .wlist{list-style:none;margin:0;padding:0}
-  .witem{display:flex;align-items:center;gap:12px;padding:12.5px 0;border-top:1px solid rgba(255,255,255,.045)}
+  .witem{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.045)}
   .witem:first-child{border-top:0}
   .wtext{flex:1;font-size:15px;color:#D6DCE7;transition:color .15s}
   .witem.done .wtext{color:#6B7385;text-decoration:line-through;text-decoration-color:rgba(230,200,136,.5)}
@@ -146,7 +146,7 @@
     background:rgba(230,200,136,.14);border:1px solid rgba(230,200,136,.25);color:var(--gold);
     font:inherit;font-size:13px;padding:0 14px;border-radius:12px;
   }
-  .foot{text-align:center;font-size:11px;color:#3F4655;margin-top:14px}
+  .foot{text-align:center;font-size:11px;color:#3F4655;margin-top:8px}
 
   /* ---------- city sheet ---------- */
   .sheet{position:fixed;inset:0;background:rgba(4,6,9,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;z-index:20}
