@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>يومك</title>
+<meta name="theme-color" content="#070A0F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="يومك">
+<meta name="description" content="مواقيت الصلاة ووردك اليومي">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+  :root{
+    --bg:#070A0F;
+    --text:#EDF0F6;
+    --muted:#8A93A5;
+    --dim:#5F6779;
+    --gold:#E6C888;
+    --gold2:#C9A65C;
+    --line:rgba(255,255,255,.07);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:
+      radial-gradient(125% 70% at 50% -12%, #17222F 0%, rgba(7,10,15,0) 62%),
+      radial-gradient(90% 55% at 105% 108%, #131A22 0%, rgba(7,10,15,0) 58%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:-apple-system, system-ui, "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+    font-feature-settings:"tnum" 1;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+    -webkit-user-select:none;
+    overscroll-behavior:none;
+  }
+  #app{
+    max-width:440px;
+    margin:0 auto;
+    padding:calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    animation:in .28s ease-out both;
+  }
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 2px 16px}
+  .hijri{font-size:23px;font-weight:600;letter-spacing:.2px;color:var(--gold);line-height:1.3}
+  .greg{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip{
+    display:flex;align-items:center;gap:6px;flex:0 0 auto;
+    background:rgba(255,255,255,.055);
+    border:1px solid var(--line);
+    color:#C6CDDA;font:inherit;font-size:12.5px;
+    padding:7px 11px;border-radius:999px;margin-top:2px;
+  }
+  .chip:active{background:rgba(255,255,255,.1)}
+  .chip svg{width:12px;height:12px;opacity:.65}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+    border:1px solid var(--line);
+    border-radius:24px;
+    margin-bottom:13px;
+    overflow:hidden;
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 12px 30px -22px #000;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:22px 22px 20px;position:relative;overflow:hidden}
+  .hero:after{
+    content:"";position:absolute;inset:-70% 5% 40% 5%;
+    background:radial-gradient(closest-side, rgba(230,200,136,.10), rgba(230,200,136,0));
+    pointer-events:none;
+  }
+  .label{font-size:11px;letter-spacing:1.6px;color:var(--dim);font-weight:600}
+  .heroTop{display:flex;align-items:baseline;justify-content:space-between;margin-top:9px;position:relative}
+  .pname{font-size:28px;font-weight:700;letter-spacing:.2px}
+  .ptime{font-size:13.5px;color:var(--muted)}
+  .count{
+    font-size:56px;font-weight:200;line-height:1.05;letter-spacing:1.5px;
+    margin:14px 0 16px;font-variant-numeric:tabular-nums;
+    color:#FAFBFD;
+  }
+  .bar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .barFill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .6s ease}
+
+  /* ---------- times ---------- */
+  .times{padding:4px 0}
+  .trow{display:flex;align-items:center;justify-content:space-between;padding:14.5px 22px;position:relative}
+  .trow + .trow{border-top:1px solid rgba(255,255,255,.045)}
+  .tname{font-size:15px;color:#C9D0DC}
+  .ttime{font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .trow.now .tname{color:var(--gold);font-weight:600}
+  .trow.now .ttime{color:#E8DDBF}
+  .trow.now{background:linear-gradient(90deg, rgba(230,200,136,.02), rgba(230,200,136,.08))}
+  .trow.now .tname:before{
+    content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+    background:var(--gold);margin-left:8px;vertical-align:middle;opacity:.9
+  }
+  .trow.past .tname,.trow.past .ttime{color:#666E7E}
+
+  /* ---------- wird ---------- */
+  .wird{padding:20px 22px 16px}
+  .wirdHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .wtitle{font-size:16px;font-weight:600;flex:1}
+  .wcount{
+    font-size:12.5px;color:var(--gold);background:rgba(230,200,136,.1);
+    border:1px solid rgba(230,200,136,.18);padding:3px 9px;border-radius:999px;
+    font-variant-numeric:tabular-nums;
+  }
+  .editBtn{
+    background:none;border:0;color:var(--dim);font:inherit;font-size:12.5px;padding:4px 2px;
+  }
+  .editBtn.on{color:var(--gold)}
+  .wlist{list-style:none;margin:0;padding:0}
+  .witem{display:flex;align-items:center;gap:12px;padding:12.5px 0;border-top:1px solid rgba(255,255,255,.045)}
+  .witem:first-child{border-top:0}
+  .wtext{flex:1;font-size:15px;color:#D6DCE7;transition:color .15s}
+  .witem.done .wtext{color:#6B7385;text-decoration:line-through;text-decoration-color:rgba(230,200,136,.5)}
+  .box{
+    width:23px;height:23px;border-radius:8px;flex:0 0 auto;
+    border:1.5px solid rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;
+    transition:all .16s ease;
+  }
+  .box svg{width:13px;height:13px;opacity:0;transform:scale(.7);transition:all .16s ease}
+  .witem.done .box{background:linear-gradient(160deg,var(--gold),var(--gold2));border-color:transparent}
+  .witem.done .box svg{opacity:1;transform:none}
+  .del{
+    background:none;border:0;color:#8A5A5A;font-size:19px;line-height:1;padding:0 4px;
+  }
+  .addRow{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.045)}
+  .addRow input{
+    flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;
+    color:var(--text);font:inherit;font-size:14px;padding:9px 12px;min-width:0;
+  }
+  .addRow input:focus{outline:none;border-color:rgba(230,200,136,.4)}
+  .addRow button{
+    background:rgba(230,200,136,.14);border:1px solid rgba(230,200,136,.25);color:var(--gold);
+    font:inherit;font-size:13px;padding:0 14px;border-radius:12px;
+  }
+  .foot{text-align:center;font-size:11px;color:#3F4655;margin-top:14px}
+
+  /* ---------- city sheet ---------- */
+  .sheet{position:fixed;inset:0;background:rgba(4,6,9,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;z-index:20}
+  .sheetCard{
+    width:100%;max-width:440px;margin:0 auto;background:#0D121A;
+    border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;
+    padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 14px);
+    max-height:80vh;overflow:auto;animation:up .22s ease-out both;
+  }
+  @keyframes up{from{transform:translateY(20px);opacity:.6}to{transform:none;opacity:1}}
+  .sheetHead{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:8px}
+  .sheetHead button{background:none;border:0;color:var(--gold);font:inherit;font-size:14px}
+  .cityList{display:flex;flex-direction:column}
+  .cityOpt{
+    display:flex;align-items:center;justify-content:space-between;
+    background:none;border:0;border-top:1px solid rgba(255,255,255,.045);
+    color:#CDD4E0;font:inherit;font-size:15px;padding:14px 4px;text-align:right;
+  }
+  .cityOpt:first-child{border-top:0}
+  .cityOpt.sel{color:var(--gold)}
+  .cityOpt small{color:var(--dim);font-size:11.5px}
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <div>
+      <div class="hijri" id="hijri">—</div>
+      <div class="greg" id="greg">—</div>
+    </div>
+    <button class="chip" id="cityBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span id="cityName">سوهاج</span>
+    </button>
+  </header>
+
+  <section class="card hero">
+    <div class="label">الصلاة القادمة</div>
+    <div class="heroTop">
+      <div class="pname" id="nextName">—</div>
+      <div class="ptime" id="nextTime">—</div>
+    </div>
+    <div class="count" id="count">--:--:--</div>
+    <div class="bar"><div class="barFill" id="barFill"></div></div>
+  </section>
+
+  <section class="card times" id="times"></section>
+
+  <section class="card wird">
+    <div class="wirdHead">
+      <div class="wtitle">ورد اليوم</div>
+      <div class="wcount" dir="ltr"><span id="wDone">0</span> / <span id="wTotal">0</span></div>
+      <button class="editBtn" id="editBtn">تعديل</button>
+    </div>
+    <ul class="wlist" id="wirdList"></ul>
+    <div class="addRow" id="addRow" hidden>
+      <input id="addInput" type="text" placeholder="بند جديد" maxlength="40" autocomplete="off">
+      <button id="addBtn">إضافة</button>
+    </div>
+  </section>
+
+  <div class="foot">يومك</div>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheetCard">
+    <div class="sheetHead"><span>المدينة</span><button id="closeSheet">تم</button></div>
+    <div class="cityList" id="cityList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ data ============ */
+  var CITIES = [
+    {n:"سوهاج", lat:26.5591, lng:31.6948},
+    {n:"طهطا", lat:26.7695, lng:31.5016},
+    {n:"أسيوط", lat:27.1809, lng:31.1837},
+    {n:"القاهرة", lat:30.0444, lng:31.2357},
+    {n:"الإسكندرية", lat:31.2001, lng:29.9187},
+    {n:"المنصورة", lat:31.0409, lng:31.3785},
+    {n:"الأقصر", lat:25.6872, lng:32.6396},
+    {n:"أسوان", lat:24.0889, lng:32.8998}
+  ];
+  var PRAYERS = [
+    {k:"fajr", n:"الفجر"},
+    {k:"dhuhr", n:"الظهر"},
+    {k:"asr", n:"العصر"},
+    {k:"maghrib", n:"المغرب"},
+    {k:"isha", n:"العشاء"}
+  ];
+  var HIJRI = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة",
+               "رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+  var GREG_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var DEFAULT_WIRD = ["ورد القرآن","أذكار الصباح","أذكار المساء","استغفار 100 مرة","الصلاة على النبي 100"];
+
+  /* ============ tiny store ============ */
+  var LS = {
+    get:function(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+    set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  };
+
+  /* ============ prayer math (PrayTimes core, Egypt method) ============ */
+  var DEG = Math.PI/180;
+  function dsin(d){ return Math.sin(d*DEG); }
+  function dcos(d){ return Math.cos(d*DEG); }
+  function dtan(d){ return Math.tan(d*DEG); }
+  function darcsin(x){ return Math.asin(x)/DEG; }
+  function darccos(x){ return Math.acos(x)/DEG; }
+  function darctan2(y,x){ return Math.atan2(y,x)/DEG; }
+  function darccot(x){ return Math.atan2(1,x)/DEG; }
+  function fix(a,b){ a = a - b*Math.floor(a/b); return a<0 ? a+b : a; }
+  function fixAngle(a){ return fix(a,360); }
+  function fixHour(a){ return fix(a,24); }
+
+  function julian(y,m,d){
+    if(m<=2){ y-=1; m+=12; }
+    var A = Math.floor(y/100), B = 2 - A + Math.floor(A/4);
+    return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + B - 1524.5;
+  }
+  function sunPos(jd){
+    var D = jd - 2451545.0;
+    var g = fixAngle(357.529 + 0.98560028*D);
+    var q = fixAngle(280.459 + 0.98564736*D);
+    var L = fixAngle(q + 1.915*dsin(g) + 0.020*dsin(2*g));
+    var e = 23.439 - 0.00000036*D;
+    var RA = darctan2(dcos(e)*dsin(L), dcos(L))/15;
+    return { dec: darcsin(dsin(e)*dsin(L)), eqt: q/15 - fixHour(RA) };
+  }
+
+  /* Egyptian General Authority of Survey: Fajr 19.5, Isha 17.5, Asr standard */
+  function computeTimes(date, lat, lng){
+    var tz = -date.getTimezoneOffset()/60;
+    var jd = julian(date.getFullYear(), date.getMonth()+1, date.getDate()) - lng/(15*24);
+
+    function midDay(t){ return fixHour(12 - sunPos(jd+t).eqt); }
+    function angleTime(angle, t, ccw){
+      var dec = sunPos(jd+t).dec;
+      var c = (-dsin(angle) - dsin(dec)*dsin(lat)) / (dcos(dec)*dcos(lat));
+      if(c > 1 || c < -1) return NaN;
+      var dt = darccos(c)/15;
+      return midDay(t) + (ccw ? -dt : dt);
+    }
+
+    var fajr  = angleTime(19.5, 5/24, true);
+    var dhuhr = midDay(12/24);
+    var asrDec = sunPos(jd + 13/24).dec;
+    var asr   = angleTime(-darccot(1 + dtan(Math.abs(lat - asrDec))), 13/24, false);
+    var maghrib = angleTime(0.833, 18/24, false);
+    var isha  = angleTime(17.5, 18/24, false);
+
+    var shift = tz - lng/15;
+    var base = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    function toDate(h){
+      if(isNaN(h)) return null;
+      return new Date(base + Math.round((h+shift)*60)*60000);
+    }
+    return { fajr:toDate(fajr), dhuhr:toDate(dhuhr), asr:toDate(asr), maghrib:toDate(maghrib), isha:toDate(isha) };
+  }
+
+  /* ============ dates ============ */
+  function pad2(n){ return n<10 ? "0"+n : ""+n; }
+  function dayKey(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+
+  function hijriText(d){
+    try{
+      var f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",
+        {day:"numeric", month:"numeric", year:"numeric", timeZone:"UTC"});
+      var parts = f.formatToParts(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())));
+      var o = {};
+      for(var i=0;i<parts.length;i++){ o[parts[i].type] = parts[i].value; }
+      var day = parseInt(o.day,10), mon = parseInt(o.month,10), yr = parseInt(o.year,10);
+      if(day && mon && yr) return day + " " + HIJRI[mon-1] + " " + yr;
+    }catch(e){}
+    /* fallback: Kuwaiti arithmetic algorithm */
+    var jd = Math.floor(julian(d.getFullYear(), d.getMonth()+1, d.getDate())) + 1;
+    var l0 = jd - 1948440 + 10632;
+    var n = Math.floor((l0 - 1) / 10631);
+    var l = l0 - 10631*n + 354;
+    var j = (Math.floor((10985 - l)/5316) * Math.floor((50*l)/17719)) + (Math.floor(l/5670) * Math.floor((43*l)/15238));
+    l = l - (Math.floor((30 - j)/15) * Math.floor((17719*j)/50)) - (Math.floor(j/16) * Math.floor((15238*j)/43)) + 29;
+    var m = Math.floor((24*l)/709);
+    var dd = l - Math.floor((709*m)/24);
+    var yy = 30*n + j - 30;
+    return dd + " " + HIJRI[Math.max(0,Math.min(11,m-1))] + " " + yy;
+  }
+
+  function gregText(d){
+    return d.getDate() + " " + GREG_AR[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function clockText(d){
+    if(!d) return "—";
+    var h = d.getHours(), m = d.getMinutes();
+    var suf = h < 12 ? "ص" : "م";
+    var h12 = h % 12; if(h12 === 0) h12 = 12;
+    return h12 + ":" + pad2(m) + " " + suf;
+  }
+  function countText(ms){
+    var s = Math.max(0, Math.floor(ms/1000));
+    var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    return pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
+  }
+
+  /* ============ state ============ */
+  var city = LS.get("yomak.city", null) || CITIES[0];
+  var wird = loadWird();
+  var editing = false;
+  var today = new Date();
+  var times = null;
+  var nextInfo = null;
+
+  function loadWird(){
+    var todayKey = dayKey(new Date());
+    var saved = LS.get("yomak.wird", null);
+    if(!saved || !saved.items || !saved.items.length){
+      return { date:todayKey, items:DEFAULT_WIRD.map(function(t){ return {t:t, d:false}; }) };
+    }
+    if(saved.date !== todayKey){
+      saved = { date:todayKey, items:saved.items.map(function(it){ return {t:it.t, d:false}; }) };
+      LS.set("yomak.wird", saved);
+    }
+    return saved;
+  }
+  function saveWird(){ wird.date = dayKey(new Date()); LS.set("yomak.wird", wird); }
+
+  /* ============ render ============ */
+  var el = {
+    hijri:document.getElementById("hijri"),
+    greg:document.getElementById("greg"),
+    cityName:document.getElementById("cityName"),
+    nextName:document.getElementById("nextName"),
+    nextTime:document.getElementById("nextTime"),
+    count:document.getElementById("count"),
+    barFill:document.getElementById("barFill"),
+    times:document.getElementById("times"),
+    wirdList:document.getElementById("wirdList"),
+    wDone:document.getElementById("wDone"),
+    wTotal:document.getElementById("wTotal"),
+    addRow:document.getElementById("addRow"),
+    editBtn:document.getElementById("editBtn"),
+    sheet:document.getElementById("sheet"),
+    cityList:document.getElementById("cityList")
+  };
+
+  function refreshDay(){
+    today = new Date();
+    el.hijri.textContent = hijriText(today);
+    el.greg.textContent = gregText(today);
+    el.cityName.textContent = city.n;
+    wird = loadWird();
+    times = computeTimes(today, city.lat, city.lng);
+    renderTimes();
+    renderWird();
+    tick();
+  }
+
+  function findNext(){
+    var now = new Date();
+    var list = [];
+    for(var i=0;i<PRAYERS.length;i++){
+      var t = times[PRAYERS[i].k];
+      if(t) list.push({name:PRAYERS[i].n, at:t, key:PRAYERS[i].k});
+    }
+    var next = null, prev = null;
+    for(var j=0;j<list.length;j++){
+      if(list[j].at > now) { next = list[j]; break; }
+      prev = list[j];
+    }
+    if(!next){
+      var tm = new Date(now.getTime() + 86400000);
+      var tt = computeTimes(tm, city.lat, city.lng);
+      next = { name:"الفجر", at:tt.fajr, key:"fajr" };
+      prev = list[list.length-1];
+    }
+    return { next:next, prev:prev };
+  }
+
+  function renderTimes(){
+    var html = "";
+    var nx = nextInfo && nextInfo.next ? nextInfo.next.key : null;
+    for(var i=0;i<PRAYERS.length;i++){
+      var p = PRAYERS[i], t = times[p.k];
+      var cls = "trow";
+      if(t){
+        if(nx === p.k) cls += " now";
+        else if(t < new Date()) cls += " past";
+      }
+      html += '<div class="'+cls+'"><div class="tname">'+p.n+'</div><div class="ttime">'+clockText(t)+'</div></div>';
+    }
+    el.times.innerHTML = html;
+  }
+
+  function tick(){
+    nextInfo = findNext();
+    var nx = nextInfo.next, pv = nextInfo.prev;
+    el.nextName.textContent = nx.name;
+    el.nextTime.textContent = clockText(nx.at);
+    var left = nx.at.getTime() - Date.now();
+    el.count.textContent = countText(left);
+    var frac = 0;
+    if(pv && pv.at){
+      var span = nx.at.getTime() - pv.at.getTime();
+      if(span > 0) frac = Math.min(1, Math.max(0, (Date.now() - pv.at.getTime())/span));
+    }
+    el.barFill.style.width = (frac*100).toFixed(1)+"%";
+    renderTimes();
+  }
+
+  function renderWird(){
+    var html = "";
+    for(var i=0;i<wird.items.length;i++){
+      var it = wird.items[i];
+      html += '<li class="witem'+(it.d?" done":"")+'" data-i="'+i+'">'
+            +   '<div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0D12" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>'
+            +   '<div class="wtext">'+esc(it.t)+'</div>'
+            +   (editing ? '<button class="del" data-del="'+i+'" aria-label="حذف">×</button>' : '')
+            + '</li>';
+    }
+    el.wirdList.innerHTML = html;
+    var done = 0;
+    for(var j=0;j<wird.items.length;j++){ if(wird.items[j].d) done++; }
+    el.wDone.textContent = done;
+    el.wTotal.textContent = wird.items.length;
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ============ events ============ */
+  el.wirdList.addEventListener("click", function(e){
+    var del = e.target.closest("[data-del]");
+    if(del){
+      var di = parseInt(del.getAttribute("data-del"),10);
+      wird.items.splice(di,1);
+      saveWird(); renderWird();
+      return;
+    }
+    var li = e.target.closest(".witem");
+    if(!li) return;
+    var i = parseInt(li.getAttribute("data-i"),10);
+    if(isNaN(i) || !wird.items[i]) return;
+    wird.items[i].d = !wird.items[i].d;
+    saveWird(); renderWird();
+  });
+
+  el.editBtn.addEventListener("click", function(){
+    editing = !editing;
+    el.editBtn.classList.toggle("on", editing);
+    el.editBtn.textContent = editing ? "خلصت" : "تعديل";
+    el.addRow.hidden = !editing;
+    renderWird();
+  });
+
+  document.getElementById("addBtn").addEventListener("click", addItem);
+  document.getElementById("addInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); addItem(); }
+  });
+  function addItem(){
+    var inp = document.getElementById("addInput");
+    var v = (inp.value || "").trim();
+    if(!v) return;
+    wird.items.push({t:v.slice(0,40), d:false});
+    inp.value = "";
+    saveWird(); renderWird();
+  }
+
+  document.getElementById("cityBtn").addEventListener("click", function(){
+    renderCityList();
+    el.sheet.hidden = false;
+  });
+  document.getElementById("closeSheet").addEventListener("click", function(){
+    el.sheet.hidden = true;
+  });
+  el.sheet.addEventListener("click", function(e){
+    if(e.target === el.sheet) el.sheet.hidden = true;
+  });
+
+  function renderCityList(){
+    var html = "";
+    for(var i=0;i<CITIES.length;i++){
+      var c = CITIES[i];
+      var sel = (c.n === city.n) ? " sel" : "";
+      html += '<button class="cityOpt'+sel+'" data-city="'+i+'">'+c.n+'<small>'+(c.n===city.n?"✓":"")+'</small></button>';
+    }
+    el.cityList.innerHTML = html;
+  }
+  el.cityList.addEventListener("click", function(e){
+    var b = e.target.closest("[data-city]");
+    if(!b) return;
+    city = CITIES[parseInt(b.getAttribute("data-city"),10)];
+    LS.set("yomak.city", city);
+    el.sheet.hidden = true;
+    refreshDay();
+  });
+
+  /* ============ loop ============ */
+  var lastDay = dayKey(new Date());
+  setInterval(function(){
+    var dk = dayKey(new Date());
+    if(dk !== lastDay){ lastDay = dk; refreshDay(); return; }
+    tick();
+  }, 1000);
+
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden){
+      var dk = dayKey(new Date());
+      if(dk !== lastDay){ lastDay = dk; refreshDay(); }
+      else { tick(); }
+    }
+  });
+
+  refreshDay();
+
+  /* ============ service worker ============ */
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
